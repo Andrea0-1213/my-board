@@ -1,0 +1,1535 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="協作公佈欄" />
+  <meta name="robots" content="noindex, nofollow, noarchive" />
+  <meta name="theme-color" content="#F8F6F4" />
+  <title>個人協作公佈欄（空白安全模板）</title>
+  <style>
+    :root {
+      --bg: #F8F6F4;
+      --surface: #FFFFFF;
+      --surface-soft: #F2EEEA;
+      --border: #E8E1DA;
+      --text: #2B2825;
+      --text-muted: #6E6760;
+      --accent: #B8846D;
+      --accent-dark: #9B6B56;
+      --accent-soft: #F6ECE7;
+      --danger: #C24D4D;
+      --ok-bg: #E6F4EC;
+      --ok-tx: #216E45;
+      --todo-bg: #F1EFEA;
+      --todo-tx: #5D5750;
+      --prog-bg: #E8F1FA;
+      --prog-tx: #255D96;
+      --rev-bg: #FDF1E2;
+      --rev-tx: #9E5A14;
+      --done-bg: #E6F4EC;
+      --done-tx: #216E45;
+      --radius: 16px;
+      --shadow: 0 2px 10px rgba(43, 40, 37, 0.05);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-top: env(safe-area-inset-top, 0px);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Inter", "Segoe UI", sans-serif;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    button, input, select, textarea { font: inherit; color: inherit; }
+
+    .app-shell {
+      max-width: 760px;
+      margin: 0 auto;
+      min-height: 100vh;
+      padding-top: calc(8px + var(--safe-top));
+      padding-bottom: calc(96px + var(--safe-bottom));
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(248, 246, 244, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      padding: 12px 16px 10px;
+      border-bottom: 1px solid rgba(232, 225, 218, 0.8);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .privacy-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 2px;
+      font-size: 11px;
+      color: var(--ok-tx);
+      background: var(--ok-bg);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .header-actions { display: flex; gap: 8px; flex-shrink: 0; }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--text);
+    }
+
+    .icon-btn:active { transform: scale(0.95); background: var(--surface-soft); }
+
+    .content { padding: 14px 16px 24px; }
+
+    .notice-box {
+      background: #FAF6F1;
+      border: 1px solid #E8DDD1;
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 12px;
+      color: #6B5B4D;
+      margin-bottom: 14px;
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 6px;
+      text-align: center;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+    }
+
+    .stat-card.active { border-color: var(--accent); background: var(--accent-soft); }
+    .stat-num { font-size: 20px; font-weight: 700; line-height: 1.2; }
+    .stat-label { font-size: 11px; color: var(--text-muted); margin-top: 2px; white-space: nowrap; }
+
+    .search-input {
+      width: 100%;
+      min-height: 40px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: 12px;
+      padding: 0 12px;
+      font-size: 14px;
+      margin-bottom: 12px;
+      outline: none;
+    }
+
+    .search-input:focus { border-color: var(--accent); }
+
+    .filter-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+    .filter-row::-webkit-scrollbar { display: none; }
+
+    .chip {
+      flex-shrink: 0;
+      min-height: 36px;
+      padding: 0 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .chip.active { background: var(--text); color: #FFFFFF; border-color: var(--text); }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 6px 0 12px;
+    }
+
+    .section-title { margin: 0; font-size: 16px; font-weight: 700; }
+    .section-sub { margin: 2px 0 0; font-size: 12px; color: var(--text-muted); }
+
+    .btn-primary {
+      min-height: 40px;
+      padding: 0 14px;
+      border-radius: 12px;
+      border: none;
+      background: var(--accent);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn-primary:hover { background: var(--accent-dark); }
+
+    .btn-ghost {
+      min-height: 40px;
+      padding: 0 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-danger {
+      min-height: 40px;
+      padding: 0 14px;
+      border-radius: 12px;
+      border: none;
+      background: var(--danger);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .card-list { display: flex; flex-direction: column; gap: 10px; }
+
+    .task-card, .role-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .task-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .task-title { margin: 0; font-size: 15px; font-weight: 600; line-height: 1.4; word-break: break-word; }
+
+    .task-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; color: var(--text-muted); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .badge-topic { background: var(--surface-soft); color: var(--text); }
+    .badge-role { background: var(--accent-soft); color: var(--accent-dark); }
+
+    .status-btn {
+      flex-shrink: 0;
+      border: none;
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 30px;
+      white-space: nowrap;
+    }
+
+    .status-todo { background: var(--todo-bg); color: var(--todo-tx); }
+    .status-progress { background: var(--prog-bg); color: var(--prog-tx); }
+    .status-review { background: var(--rev-bg); color: var(--rev-tx); }
+    .status-done { background: var(--done-bg); color: var(--done-tx); }
+
+    .task-note {
+      margin: 0;
+      font-size: 13px;
+      color: var(--text-muted);
+      background: #FAF8F6;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid #EFEAE4;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .task-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      border-top: 1px solid #F1ECE7;
+      padding-top: 9px;
+    }
+
+    .link-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent-dark);
+      text-decoration: none;
+      background: var(--accent-soft);
+      padding: 5px 10px;
+      border-radius: 8px;
+    }
+
+    .card-actions { display: flex; gap: 6px; margin-left: auto; }
+
+    .mini-btn {
+      min-height: 32px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .mini-btn.del { color: var(--danger); border-color: #F2D0D0; background: #FFF9F9; }
+
+    .role-head { display: flex; align-items: center; gap: 10px; }
+    .role-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .role-block { font-size: 13px; margin: 0; }
+    .prompt-box {
+      font-size: 12px;
+      color: var(--text-muted);
+      background: #FAF8F6;
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      padding: 9px 10px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 34px 20px;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 25;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      padding: 6px 8px calc(8px + var(--safe-bottom));
+    }
+
+    .bottom-nav-inner {
+      max-width: 760px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 4px;
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      border-radius: 12px;
+      padding: 7px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 600;
+      min-height: 50px;
+    }
+
+    .nav-btn.active { color: var(--accent-dark); background: var(--accent-soft); }
+    .nav-btn svg { width: 20px; height: 20px; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(32, 29, 26, 0.44);
+      z-index: 50;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    @media (min-width: 640px) {
+      .modal-backdrop { align-items: center; }
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 520px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.18);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .modal-head h2 { margin: 0; font-size: 17px; font-weight: 700; }
+
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 5px; }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      background: #FAF8F6;
+      font-size: 14px;
+      outline: none;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--accent); background: #FFFFFF; }
+    .field textarea { min-height: 84px; resize: vertical; }
+
+    .modal-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+
+    .guide-list { margin: 8px 0 0; padding-left: 18px; font-size: 13px; color: var(--text); }
+    .guide-list li { margin-bottom: 8px; }
+
+    .backup-card {
+      background: #FAF8F6;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+
+    .backup-card h3 { margin: 0 0 6px; font-size: 14px; }
+    .backup-card p { margin: 0 0 10px; font-size: 12px; color: var(--text-muted); }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(82px + var(--safe-bottom));
+      transform: translateX(-50%) translateY(16px);
+      background: #2B2825;
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 10px 16px;
+      border-radius: 999px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 80;
+      white-space: nowrap;
+      max-width: calc(100vw - 32px);
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .toast.with-undo { pointer-events: auto; display: inline-flex; align-items: center; gap: 10px; }
+
+    .undo-btn {
+      border: none;
+      background: var(--accent);
+      color: #FFFFFF;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .hidden-input { display: none; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <h1>個人協作公佈欄</h1>
+        <span class="privacy-pill">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          空白安全模板・零連外・僅存本機
+        </span>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" id="btnSettings" aria-label="自訂分頁名稱" title="自訂分頁名稱">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+        <button class="icon-btn" id="btnBackup" aria-label="加密備份與還原" title="加密備份與還原">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </button>
+        <button class="icon-btn" id="btnGuide" aria-label="使用與安全說明" title="使用與安全說明">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="content" id="mainContent"></main>
+  </div>
+
+  <nav class="bottom-nav" aria-label="主導覽">
+    <div class="bottom-nav-inner">
+      <button class="nav-btn active" data-tab="overview">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+        <span>總覽</span>
+      </button>
+      <button class="nav-btn" data-tab="topicA">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+        <span id="navLabelA">專案 A</span>
+      </button>
+      <button class="nav-btn" data-tab="topicB">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+        <span id="navLabelB">專案 B</span>
+      </button>
+      <button class="nav-btn" data-tab="roles">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span>AI 角色</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Task Modal -->
+  <div class="modal-backdrop" id="taskModal">
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="taskModalTitle">
+      <div class="modal-head">
+        <h2 id="taskModalTitle">新增任務</h2>
+        <button class="icon-btn" id="closeTaskModal" aria-label="關閉">✕</button>
+      </div>
+      <form id="taskForm">
+        <input type="hidden" id="taskId" />
+        <div class="field">
+          <label for="taskTitle">任務名稱</label>
+          <input id="taskTitle" type="text" maxlength="140" placeholder="輸入要追蹤的待辦事項" required />
+        </div>
+        <div class="field">
+          <label for="taskTopic">所屬主題</label>
+          <select id="taskTopic"></select>
+        </div>
+        <div class="field">
+          <label for="taskRole">指派 AI 角色</label>
+          <select id="taskRole"></select>
+        </div>
+        <div class="field">
+          <label for="taskStatus">目前狀態</label>
+          <select id="taskStatus">
+            <option value="todo">待領取</option>
+            <option value="progress">進行中</option>
+            <option value="review">待我驗收</option>
+            <option value="done">已結案</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="taskLink">相關資料夾／連結（選填，僅限 http/https）</label>
+          <input id="taskLink" type="url" maxlength="500" placeholder="https://..." />
+        </div>
+        <div class="field">
+          <label for="taskNote">交接備註（勿填密碼、金鑰、電話或銀行資料）</label>
+          <textarea id="taskNote" maxlength="1000" placeholder="輸入摘要結論、檢查標準或交接重點"></textarea>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-ghost" id="cancelTaskBtn">取消</button>
+          <button type="submit" class="btn-primary">儲存任務</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Role Modal -->
+  <div class="modal-backdrop" id="roleModal">
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="roleModalTitle">
+      <div class="modal-head">
+        <h2 id="roleModalTitle">新增 AI 角色卡</h2>
+        <button class="icon-btn" id="closeRoleModal" aria-label="關閉">✕</button>
+      </div>
+      <form id="roleForm">
+        <input type="hidden" id="roleId" />
+        <div class="field">
+          <label for="roleEmoji">代表圖示</label>
+          <input id="roleEmoji" type="text" maxlength="4" value="🤖" />
+        </div>
+        <div class="field">
+          <label for="roleName">角色名稱</label>
+          <input id="roleName" type="text" maxlength="60" placeholder="例如：資料核對員" required />
+        </div>
+        <div class="field">
+          <label for="roleJob">唯一職責（只做這件事）</label>
+          <input id="roleJob" type="text" maxlength="200" placeholder="例如：檢查清單漏項與格式" required />
+        </div>
+        <div class="field">
+          <label for="roleAntiJob">明確不做事項</label>
+          <input id="roleAntiJob" type="text" maxlength="200" placeholder="例如：不處理個資與密碼、不捏造數據" required />
+        </div>
+        <div class="field">
+          <label for="rolePrompt">常用呼叫指令（一鍵複製）</label>
+          <textarea id="rolePrompt" maxlength="2000" placeholder="貼上每次想複製給 AI 的固定指令"></textarea>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-ghost" id="cancelRoleBtn">取消</button>
+          <button type="submit" class="btn-primary">儲存角色</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Rename Topics Modal -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal-sheet" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h2>自訂分頁名稱（僅存本機）</h2>
+        <button class="icon-btn" id="closeSettingsModal" aria-label="關閉">✕</button>
+      </div>
+      <form id="settingsForm">
+        <p style="margin:0 0 12px; font-size:12px; color:var(--text-muted);">
+          這個名稱只會存在你的這支手機裡，不會寫回原始網頁模板，保護你的專案隱私。
+        </p>
+        <div class="field">
+          <label for="labelTopicA">分頁 A 名稱（短標題）</label>
+          <input id="labelTopicA" type="text" maxlength="16" required />
+        </div>
+        <div class="field">
+          <label for="descTopicA">分頁 A 說明</label>
+          <input id="descTopicA" type="text" maxlength="80" />
+        </div>
+        <div class="field">
+          <label for="labelTopicB">分頁 B 名稱（短標題）</label>
+          <input id="labelTopicB" type="text" maxlength="16" required />
+        </div>
+        <div class="field">
+          <label for="descTopicB">分頁 B 說明</label>
+          <input id="descTopicB" type="text" maxlength="80" />
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-ghost" id="cancelSettingsBtn">取消</button>
+          <button type="submit" class="btn-primary">儲存設定</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Encrypted Backup Modal -->
+  <div class="modal-backdrop" id="backupModal">
+    <div class="modal-sheet" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h2>AES-256 加密備份與還原</h2>
+        <button class="icon-btn" id="closeBackupModal" aria-label="關閉">✕</button>
+      </div>
+      <p style="margin:0; font-size:12px; color:var(--text-muted);">
+        所有資料只存在你這支裝置的瀏覽器本機。匯出時會使用 <strong>AES-256-GCM 密碼加密</strong>，就算檔案存在雲端或外流，沒有你的密碼也無法打開。
+      </p>
+
+      <div class="backup-card">
+        <h3>1. 匯出加密備份檔</h3>
+        <p>請設定一組至少 6 碼的備份密碼。<strong>忘記密碼將無法解開備份檔。</strong></p>
+        <div class="field" style="margin-bottom:8px;">
+          <input id="exportPass" type="password" placeholder="輸入加密密碼（至少 6 碼）" autocomplete="new-password" />
+        </div>
+        <div class="field" style="margin-bottom:10px;">
+          <input id="exportPassConfirm" type="password" placeholder="再輸入一次確認密碼" autocomplete="new-password" />
+        </div>
+        <button type="button" class="btn-primary" id="btnExportEncrypted" style="width:100%;">加密並匯出備份檔</button>
+      </div>
+
+      <div class="backup-card">
+        <h3>2. 匯入並解密還原</h3>
+        <p>先輸入當時設定的備份密碼，再選擇你的加密備份檔（上限 5MB）。</p>
+        <div class="field" style="margin-bottom:10px;">
+          <input id="importPass" type="password" placeholder="輸入還原解密密碼" autocomplete="current-password" />
+        </div>
+        <button type="button" class="btn-ghost" id="btnImportTrigger" style="width:100%;">選擇加密備份檔並還原</button>
+        <input type="file" accept=".json,.enc,application/json" id="importFileInput" class="hidden-input" />
+      </div>
+
+      <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border); display:flex; justify-content:space-between; align-items:center;">
+        <span style="font-size:12px; color:var(--text-muted);">清空本機全部資料</span>
+        <button type="button" class="mini-btn del" id="btnClearAll">清空重置</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Confirm Modal -->
+  <div class="modal-backdrop" id="confirmModal">
+    <div class="modal-sheet" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h2>確認操作</h2>
+        <button class="icon-btn" id="closeConfirmModal" aria-label="關閉">✕</button>
+      </div>
+      <p id="confirmMessage" style="margin:0; font-size:14px; color:var(--text);"></p>
+      <div class="modal-footer">
+        <button type="button" class="btn-ghost" id="confirmNoBtn">不要刪</button>
+        <button type="button" class="btn-danger" id="confirmYesBtn">確定刪除</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Guide Modal -->
+  <div class="modal-backdrop" id="guideModal">
+    <div class="modal-sheet" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h2>安全與 Safari 永久使用說明</h2>
+        <button class="icon-btn" id="closeGuideModal" aria-label="關閉">✕</button>
+      </div>
+      <p style="margin:0 0 6px; font-size:13px; font-weight:600;">這份空白模板的安全防護：</p>
+      <ol class="guide-list">
+        <li><strong>零個人資料</strong>：模板不含任何真實品牌或專案名稱，你自己改的分頁名與任務只會留在本機瀏覽器。</li>
+        <li><strong>零連外傳輸</strong>：沒有外部網址、字體、廣告、追蹤碼或伺服器連線，不會自動搜尋任何 AI 對話。</li>
+        <li><strong>AES-256 加密備份</strong>：匯出備份檔須設定密碼加密，未經密碼無法解密內容。</li>
+        <li><strong>防搜尋引擎索引</strong>：已內建 <code>noindex, nofollow</code> 標記，避免被爬蟲收錄。</li>
+      </ol>
+      <p style="margin:12px 0 6px; font-size:13px; font-weight:600;">使用紅線提醒：</p>
+      <ol class="guide-list">
+        <li>請<strong>絕對不要</strong>在任務或備註中記錄電話、地址、身分證、銀行卡號、後台密碼或 API 金鑰。</li>
+        <li>部署到免費網頁空間時，建議額外搭配 <strong>Cloudflare Access</strong>（僅限你的 Email 驗證碼進入）作為第二層鎖。</li>
+        <li>在 iPhone 用 <strong>Safari</strong> 打開網址 → 點底部「分享」→「加入主畫面」，就能長期當作桌面圖示使用。</li>
+      </ol>
+      <div class="modal-footer">
+        <button type="button" class="btn-primary" id="okGuideBtn">我知道了</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'secure_bulletin_template_v1';
+      const MAX_IMPORT_BYTES = 5 * 1024 * 1024;
+      const STATUS_ORDER = ['todo', 'progress', 'review', 'done'];
+      const STATUS_META = {
+        todo: { label: '待領取', cls: 'status-todo' },
+        progress: { label: '進行中', cls: 'status-progress' },
+        review: { label: '待我驗收', cls: 'status-review' },
+        done: { label: '已結案', cls: 'status-done' }
+      };
+
+      const DEFAULT_DATA = {
+        topics: {
+          topicA: { label: '專案 A', desc: '可點右上角齒輪自訂這個分頁的名稱與說明' },
+          topicB: { label: '專案 B', desc: '可點右上角齒輪自訂這個分頁的名稱與說明' }
+        },
+        roles: [
+          {
+            id: 'role-check',
+            emoji: '🛡️',
+            name: '檢查與核對員',
+            job: '只負責核對貼上資料的漏項、規則與一致性',
+            antiJob: '不接觸密碼與個資、不自行捏造未驗證數據',
+            prompt: '你是「檢查與核對員」。請逐項核對我貼上的內容是否缺漏關鍵條件，最後附上自我驗收表；不確定的地方請直接標註「待人工確認」。'
+          }
+        ],
+        tasks: []
+      };
+
+      function deepClone(obj) { return JSON.parse(JSON.stringify(obj)); }
+
+      function stripDangerousKeys(value) {
+        if (Array.isArray(value)) return value.map(stripDangerousKeys);
+        if (value && typeof value === 'object') {
+          const out = {};
+          for (const key of Object.keys(value)) {
+            if (key === '__proto__' || key === 'constructor' || key === 'prototype') continue;
+            out[key] = stripDangerousKeys(value[key]);
+          }
+          return out;
+        }
+        return value;
+      }
+
+      function validateData(raw) {
+        if (!raw || typeof raw !== 'object') return null;
+        const clean = stripDangerousKeys(raw);
+        if (!Array.isArray(clean.roles) || !Array.isArray(clean.tasks)) return null;
+        if (clean.roles.length > 50 || clean.tasks.length > 500) return null;
+
+        const tA = (clean.topics && clean.topics.topicA) || {};
+        const tB = (clean.topics && clean.topics.topicB) || {};
+        const topics = {
+          topicA: {
+            label: (typeof tA.label === 'string' && tA.label.trim()) ? tA.label.trim().slice(0, 16) : '專案 A',
+            desc: typeof tA.desc === 'string' ? tA.desc.slice(0, 80) : '可點右上角齒輪自訂這個分頁的名稱與說明'
+          },
+          topicB: {
+            label: (typeof tB.label === 'string' && tB.label.trim()) ? tB.label.trim().slice(0, 16) : '專案 B',
+            desc: typeof tB.desc === 'string' ? tB.desc.slice(0, 80) : '可點右上角齒輪自訂這個分頁的名稱與說明'
+          }
+        };
+
+        const roles = clean.roles
+          .filter(r => r && typeof r.id === 'string' && typeof r.name === 'string')
+          .map(r => ({
+            id: r.id.slice(0, 64),
+            emoji: typeof r.emoji === 'string' ? r.emoji.slice(0, 8) : '🤖',
+            name: r.name.slice(0, 60),
+            job: typeof r.job === 'string' ? r.job.slice(0, 200) : '',
+            antiJob: typeof r.antiJob === 'string' ? r.antiJob.slice(0, 200) : '',
+            prompt: typeof r.prompt === 'string' ? r.prompt.slice(0, 2000) : ''
+          }));
+
+        const tasks = clean.tasks
+          .filter(t => t && typeof t.id === 'string' && typeof t.title === 'string')
+          .map(t => ({
+            id: t.id.slice(0, 64),
+            topic: t.topic === 'topicB' ? 'topicB' : 'topicA',
+            title: t.title.slice(0, 140),
+            roleId: typeof t.roleId === 'string' ? t.roleId.slice(0, 64) : (roles[0] ? roles[0].id : ''),
+            status: STATUS_ORDER.includes(t.status) ? t.status : 'todo',
+            link: (typeof t.link === 'string' && /^https?:\/\//i.test(t.link.trim())) ? t.link.trim().slice(0, 500) : '',
+            note: typeof t.note === 'string' ? t.note.slice(0, 1000) : ''
+          }));
+
+        return { topics, roles, tasks };
+      }
+
+      function loadState() {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (!saved) return deepClone(DEFAULT_DATA);
+          const parsed = validateData(JSON.parse(saved));
+          return parsed || deepClone(DEFAULT_DATA);
+        } catch (err) {
+          return deepClone(DEFAULT_DATA);
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          showToast('本機儲存空間已滿，建議先加密匯出備份');
+        }
+      }
+
+      function escapeHtml(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      // Web Crypto AES-256-GCM helpers
+      function bytesToBase64(bytes) {
+        let bin = '';
+        for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        return btoa(bin);
+      }
+
+      function base64ToBytes(b64) {
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return bytes;
+      }
+
+      async function deriveKey(password, salt, iterations) {
+        const enc = new TextEncoder();
+        const keyMat = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveKey']);
+        return crypto.subtle.deriveKey(
+          { name: 'PBKDF2', salt, iterations, hash: 'SHA-256' },
+          keyMat,
+          { name: 'AES-GCM', length: 256 },
+          false,
+          ['encrypt', 'decrypt']
+        );
+      }
+
+      async function encryptState(dataObj, password) {
+        if (!window.crypto || !window.crypto.subtle) {
+          throw new Error('NO_WEBCRYPTO');
+        }
+        const salt = crypto.getRandomValues(new Uint8Array(16));
+        const iv = crypto.getRandomValues(new Uint8Array(12));
+        const iterations = 250000;
+        const key = await deriveKey(password, salt, iterations);
+        const plaintext = new TextEncoder().encode(JSON.stringify(dataObj));
+        const cipherBuf = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, plaintext);
+        return {
+          format: 'secure-bulletin-aes256-gcm',
+          version: 1,
+          iterations,
+          salt: bytesToBase64(salt),
+          iv: bytesToBase64(iv),
+          ciphertext: bytesToBase64(new Uint8Array(cipherBuf))
+        };
+      }
+
+      async function decryptState(envelope, password) {
+        if (!window.crypto || !window.crypto.subtle) {
+          throw new Error('NO_WEBCRYPTO');
+        }
+        if (!envelope || envelope.format !== 'secure-bulletin-aes256-gcm') {
+          throw new Error('BAD_FORMAT');
+        }
+        const iterations = Number(envelope.iterations);
+        if (!Number.isFinite(iterations) || iterations < 50000 || iterations > 1000000) {
+          throw new Error('BAD_FORMAT');
+        }
+        const salt = base64ToBytes(envelope.salt);
+        const iv = base64ToBytes(envelope.iv);
+        const ciphertext = base64ToBytes(envelope.ciphertext);
+        const key = await deriveKey(password, salt, iterations);
+        const plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, ciphertext);
+        const text = new TextDecoder().decode(plainBuf);
+        return JSON.parse(text);
+      }
+
+      let state = loadState();
+      let currentTab = 'overview';
+      let statusFilter = 'all';
+      let searchQuery = '';
+      let pendingDelete = null;
+      let lastDeleted = null;
+      let toastTimer = null;
+
+      const mainEl = document.getElementById('mainContent');
+      const toastEl = document.getElementById('toast');
+
+      function showToast(msg, undoFn) {
+        clearTimeout(toastTimer);
+        if (undoFn) {
+          toastEl.className = 'toast show with-undo';
+          toastEl.innerHTML = '<span>' + escapeHtml(msg) + '</span><button class="undo-btn" id="toastUndoBtn">復原</button>';
+          const uBtn = document.getElementById('toastUndoBtn');
+          if (uBtn) {
+            uBtn.addEventListener('click', () => {
+              undoFn();
+              toastEl.className = 'toast';
+            });
+          }
+          toastTimer = setTimeout(() => { toastEl.className = 'toast'; }, 5000);
+        } else {
+          toastEl.className = 'toast show';
+          toastEl.textContent = msg;
+          toastTimer = setTimeout(() => { toastEl.className = 'toast'; }, 2600);
+        }
+      }
+
+      function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(
+            () => showToast('已複製指令到剪貼簿'),
+            () => fallbackCopy(text)
+          );
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('已複製指令到剪貼簿');
+        } catch (err) {
+          showToast('無法自動複製，請手動選取');
+        }
+        document.body.removeChild(ta);
+      }
+
+      function getRole(roleId) {
+        return state.roles.find(r => r.id === roleId) || { emoji: '🤖', name: '未指定角色' };
+      }
+
+      function getFilteredTasks(topicScope) {
+        return state.tasks.filter(t => {
+          if (topicScope && t.topic !== topicScope) return false;
+          if (statusFilter !== 'all' && t.status !== statusFilter) return false;
+          if (searchQuery.trim()) {
+            const q = searchQuery.trim().toLowerCase();
+            const role = getRole(t.roleId);
+            const hay = (t.title + ' ' + t.note + ' ' + role.name).toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+      }
+
+      function updateNavLabels() {
+        document.getElementById('navLabelA').textContent = state.topics.topicA.label;
+        document.getElementById('navLabelB').textContent = state.topics.topicB.label;
+      }
+
+      function renderTaskCard(task, showTopicBadge) {
+        const st = STATUS_META[task.status] || STATUS_META.todo;
+        const role = getRole(task.roleId);
+        const topic = state.topics[task.topic] || state.topics.topicA;
+
+        return (
+          '<article class="task-card">' +
+            '<div class="task-top">' +
+              '<div style="min-width:0; flex:1;">' +
+                '<h3 class="task-title">' + escapeHtml(task.title) + '</h3>' +
+                '<div class="task-meta" style="margin-top:6px;">' +
+                  (showTopicBadge ? '<span class="badge badge-topic">' + escapeHtml(topic.label) + '</span>' : '') +
+                  '<span class="badge badge-role">' + escapeHtml(role.emoji) + ' ' + escapeHtml(role.name) + '</span>' +
+                '</div>' +
+              '</div>' +
+              '<button type="button" class="status-btn ' + st.cls + '" data-action="cycle-status" data-id="' + escapeHtml(task.id) + '" title="點一下切換狀態">' +
+                escapeHtml(st.label) +
+              '</button>' +
+            '</div>' +
+            (task.note ? '<p class="task-note">' + escapeHtml(task.note) + '</p>' : '') +
+            '<div class="task-footer">' +
+              (task.link
+                ? '<a class="link-btn" href="' + escapeHtml(task.link) + '" target="_blank" rel="noopener noreferrer">開啟連結 ↗</a>'
+                : '<span style="font-size:11px; color:var(--text-muted);">點右上狀態鈕可快速推進</span>') +
+              '<div class="card-actions">' +
+                '<button type="button" class="mini-btn" data-action="edit-task" data-id="' + escapeHtml(task.id) + '">編輯</button>' +
+                '<button type="button" class="mini-btn del" data-action="delete-task" data-id="' + escapeHtml(task.id) + '">刪除</button>' +
+              '</div>' +
+            '</div>' +
+          '</article>'
+        );
+      }
+
+      function renderStats(topicScope) {
+        const scoped = topicScope ? state.tasks.filter(t => t.topic === topicScope) : state.tasks;
+        const counts = { todo: 0, progress: 0, review: 0, done: 0 };
+        scoped.forEach(t => { if (counts[t.status] !== undefined) counts[t.status]++; });
+
+        return (
+          '<div class="stats-grid">' +
+            STATUS_ORDER.map(key => (
+              '<button type="button" class="stat-card ' + (statusFilter === key ? 'active' : '') + '" data-action="set-filter" data-filter="' + key + '">' +
+                '<div class="stat-num">' + counts[key] + '</div>' +
+                '<div class="stat-label">' + escapeHtml(STATUS_META[key].label) + '</div>' +
+              '</button>'
+            )).join('') +
+          '</div>'
+        );
+      }
+
+      function renderFilterChips() {
+        const items = [{ key: 'all', label: '全部' }].concat(
+          STATUS_ORDER.map(k => ({ key: k, label: STATUS_META[k].label }))
+        );
+        return (
+          '<div class="filter-row">' +
+            items.map(it => (
+              '<button type="button" class="chip ' + (statusFilter === it.key ? 'active' : '') + '" data-action="set-filter" data-filter="' + it.key + '">' +
+                escapeHtml(it.label) +
+              '</button>'
+            )).join('') +
+          '</div>'
+        );
+      }
+
+      function renderOverview() {
+        const list = getFilteredTasks(null);
+        return (
+          '<div class="notice-box">' +
+            '<span>🔒</span>' +
+            '<div>這是<strong>完全空白的去識別化模板</strong>。所有名稱與內容只留在你手機裡；右上角盾牌可匯出 <strong>AES-256 加密備份</strong>，齒輪可自訂分頁名。</div>' +
+          '</div>' +
+          renderStats(null) +
+          '<input type="search" class="search-input" id="searchInput" value="' + escapeHtml(searchQuery) + '" placeholder="搜尋任務名稱、角色或備註..." />' +
+          renderFilterChips() +
+          '<div class="section-head">' +
+            '<div><h2 class="section-title">所有主題任務（' + list.length + '）</h2><p class="section-sub">先新增第一筆任務，或點右上角齒輪改分頁名稱</p></div>' +
+            '<button type="button" class="btn-primary" data-action="open-add-task">+ 新增任務</button>' +
+          '</div>' +
+          (list.length
+            ? '<div class="card-list">' + list.map(t => renderTaskCard(t, true)).join('') + '</div>'
+            : '<div class="empty-state">目前還沒有任務資料。<br/>按右上角「+ 新增任務」就能開始建立你的私人清單。</div>')
+        );
+      }
+
+      function renderTopicPage(topicKey) {
+        const meta = state.topics[topicKey];
+        const list = getFilteredTasks(topicKey);
+        return (
+          '<div class="section-head" style="margin-top:0;">' +
+            '<div><h2 class="section-title">' + escapeHtml(meta.label) + '</h2><p class="section-sub">' + escapeHtml(meta.desc) + '</p></div>' +
+            '<button type="button" class="btn-primary" data-action="open-add-task" data-topic="' + escapeHtml(topicKey) + '">+ 新增</button>' +
+          '</div>' +
+          renderStats(topicKey) +
+          renderFilterChips() +
+          (list.length
+            ? '<div class="card-list">' + list.map(t => renderTaskCard(t, false)).join('') + '</div>'
+            : '<div class="empty-state">「' + escapeHtml(meta.label) + '」目前是空的。<br/>按「+ 新增」加入這組主題的待辦事項。</div>')
+        );
+      }
+
+      function renderRolesPage() {
+        return (
+          '<div class="section-head" style="margin-top:0;">' +
+            '<div><h2 class="section-title">AI 角色身份卡（' + state.roles.length + '）</h2><p class="section-sub">每個角色只做一件事，明列禁做事項</p></div>' +
+            '<button type="button" class="btn-primary" data-action="open-add-role">+ 新增角色</button>' +
+          '</div>' +
+          '<div class="card-list">' +
+            state.roles.map(r => (
+              '<article class="role-card">' +
+                '<div class="role-head">' +
+                  '<div class="role-avatar">' + escapeHtml(r.emoji) + '</div>' +
+                  '<div style="min-width:0; flex:1;"><h3 class="task-title">' + escapeHtml(r.name) + '</h3></div>' +
+                '</div>' +
+                '<p class="role-block"><strong>唯一職責：</strong>' + escapeHtml(r.job) + '</p>' +
+                '<p class="role-block"><strong>不做事項：</strong>' + escapeHtml(r.antiJob) + '</p>' +
+                (r.prompt ? '<div class="prompt-box">' + escapeHtml(r.prompt) + '</div>' : '') +
+                '<div class="task-footer">' +
+                  (r.prompt
+                    ? '<button type="button" class="btn-primary" style="min-height:34px; font-size:12px;" data-action="copy-prompt" data-id="' + escapeHtml(r.id) + '">複製呼叫指令</button>'
+                    : '<span></span>') +
+                  '<div class="card-actions">' +
+                    '<button type="button" class="mini-btn" data-action="edit-role" data-id="' + escapeHtml(r.id) + '">編輯</button>' +
+                    '<button type="button" class="mini-btn del" data-action="delete-role" data-id="' + escapeHtml(r.id) + '">刪除</button>' +
+                  '</div>' +
+                '</div>' +
+              '</article>'
+            )).join('') +
+          '</div>'
+        );
+      }
+
+      function render() {
+        updateNavLabels();
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.tab === currentTab);
+        });
+
+        if (currentTab === 'overview') {
+          mainEl.innerHTML = renderOverview();
+          const sInput = document.getElementById('searchInput');
+          if (sInput) {
+            sInput.addEventListener('input', (e) => {
+              const pos = e.target.selectionStart;
+              searchQuery = e.target.value;
+              render();
+              const next = document.getElementById('searchInput');
+              if (next) {
+                next.focus();
+                try { next.setSelectionRange(pos, pos); } catch (err) {}
+              }
+            });
+          }
+        } else if (currentTab === 'topicA' || currentTab === 'topicB') {
+          mainEl.innerHTML = renderTopicPage(currentTab);
+        } else {
+          mainEl.innerHTML = renderRolesPage();
+        }
+      }
+
+      function populateTopicSelect(selected) {
+        const sel = document.getElementById('taskTopic');
+        sel.innerHTML =
+          '<option value="topicA">' + escapeHtml(state.topics.topicA.label) + '</option>' +
+          '<option value="topicB">' + escapeHtml(state.topics.topicB.label) + '</option>';
+        sel.value = selected === 'topicB' ? 'topicB' : 'topicA';
+      }
+
+      function populateRoleSelect(selectedId) {
+        const sel = document.getElementById('taskRole');
+        if (!state.roles.length) {
+          sel.innerHTML = '<option value="">未指定角色</option>';
+          return;
+        }
+        sel.innerHTML = state.roles.map(r => (
+          '<option value="' + escapeHtml(r.id) + '">' + escapeHtml(r.emoji) + ' ' + escapeHtml(r.name) + '</option>'
+        )).join('');
+        if (selectedId && state.roles.some(r => r.id === selectedId)) sel.value = selectedId;
+      }
+
+      function openModal(id) { document.getElementById(id).classList.add('open'); }
+      function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+      function openTaskModal(task, defaultTopic) {
+        document.getElementById('taskModalTitle').textContent = task ? '編輯任務' : '新增任務';
+        document.getElementById('taskId').value = task ? task.id : '';
+        document.getElementById('taskTitle').value = task ? task.title : '';
+        populateTopicSelect(task ? task.topic : (defaultTopic || (currentTab === 'topicB' ? 'topicB' : 'topicA')));
+        populateRoleSelect(task ? task.roleId : '');
+        document.getElementById('taskStatus').value = task ? task.status : 'todo';
+        document.getElementById('taskLink').value = task ? (task.link || '') : '';
+        document.getElementById('taskNote').value = task ? (task.note || '') : '';
+        openModal('taskModal');
+      }
+
+      function openRoleModal(role) {
+        document.getElementById('roleModalTitle').textContent = role ? '編輯 AI 角色卡' : '新增 AI 角色卡';
+        document.getElementById('roleId').value = role ? role.id : '';
+        document.getElementById('roleEmoji').value = role ? role.emoji : '🤖';
+        document.getElementById('roleName').value = role ? role.name : '';
+        document.getElementById('roleJob').value = role ? role.job : '';
+        document.getElementById('roleAntiJob').value = role ? role.antiJob : '';
+        document.getElementById('rolePrompt').value = role ? role.prompt : '';
+        openModal('roleModal');
+      }
+
+      function askDelete(message, onConfirm) {
+        document.getElementById('confirmMessage').textContent = message;
+        pendingDelete = onConfirm;
+        openModal('confirmModal');
+      }
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          currentTab = btn.dataset.tab;
+          statusFilter = 'all';
+          render();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+
+      mainEl.addEventListener('click', (e) => {
+        const target = e.target.closest('[data-action]');
+        if (!target) return;
+        const action = target.dataset.action;
+        const id = target.dataset.id;
+
+        if (action === 'set-filter') {
+          const f = target.dataset.filter;
+          statusFilter = (statusFilter === f && f !== 'all') ? 'all' : f;
+          render();
+        } else if (action === 'open-add-task') {
+          openTaskModal(null, target.dataset.topic || '');
+        } else if (action === 'edit-task') {
+          const t = state.tasks.find(x => x.id === id);
+          if (t) openTaskModal(t);
+        } else if (action === 'cycle-status') {
+          const t = state.tasks.find(x => x.id === id);
+          if (t) {
+            const idx = STATUS_ORDER.indexOf(t.status);
+            t.status = STATUS_ORDER[(idx + 1) % STATUS_ORDER.length];
+            saveState();
+            render();
+            showToast('狀態已改為「' + STATUS_META[t.status].label + '」');
+          }
+        } else if (action === 'delete-task') {
+          const t = state.tasks.find(x => x.id === id);
+          if (!t) return;
+          askDelete('你確定要刪除「' + t.title + '」嗎？刪除後這個任務就會從公佈欄移除。', () => {
+            const idx = state.tasks.findIndex(x => x.id === id);
+            if (idx === -1) return;
+            lastDeleted = { type: 'task', item: state.tasks[idx], index: idx };
+            state.tasks.splice(idx, 1);
+            saveState();
+            render();
+            showToast('已刪除，要復原嗎？', () => {
+              if (lastDeleted && lastDeleted.type === 'task') {
+                state.tasks.splice(lastDeleted.index, 0, lastDeleted.item);
+                lastDeleted = null;
+                saveState();
+                render();
+              }
+            });
+          });
+        } else if (action === 'open-add-role') {
+          openRoleModal(null);
+        } else if (action === 'edit-role') {
+          const r = state.roles.find(x => x.id === id);
+          if (r) openRoleModal(r);
+        } else if (action === 'delete-role') {
+          const r = state.roles.find(x => x.id === id);
+          if (!r) return;
+          askDelete('你確定要刪除「' + r.name + '」角色卡嗎？原本指派給它的任務會保留。', () => {
+            const idx = state.roles.findIndex(x => x.id === id);
+            if (idx === -1) return;
+            lastDeleted = { type: 'role', item: state.roles[idx], index: idx };
+            state.roles.splice(idx, 1);
+            saveState();
+            render();
+            showToast('已刪除角色，要復原嗎？', () => {
+              if (lastDeleted && lastDeleted.type === 'role') {
+                state.roles.splice(lastDeleted.index, 0, lastDeleted.item);
+                lastDeleted = null;
+                saveState();
+                render();
+              }
+            });
+          });
+        } else if (action === 'copy-prompt') {
+          const r = state.roles.find(x => x.id === id);
+          if (r && r.prompt) copyText(r.prompt);
+        }
+      });
+
+      document.getElementById('taskForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = document.getElementById('taskId').value;
+        const rawLink = document.getElementById('taskLink').value.trim();
+        const safeLink = (rawLink && /^https?:\/\//i.test(rawLink)) ? rawLink : '';
+        const payload = {
+          title: document.getElementById('taskTitle').value.trim(),
+          topic: document.getElementById('taskTopic').value === 'topicB' ? 'topicB' : 'topicA',
+          roleId: document.getElementById('taskRole').value,
+          status: document.getElementById('taskStatus').value,
+          link: safeLink,
+          note: document.getElementById('taskNote').value.trim()
+        };
+        if (!payload.title) return;
+        if (id) {
+          const idx = state.tasks.findIndex(t => t.id === id);
+          if (idx !== -1) state.tasks[idx] = Object.assign({ id }, payload);
+          showToast('已更新任務');
+        } else {
+          state.tasks.unshift(Object.assign({ id: 't-' + Date.now() }, payload));
+          showToast('已新增任務');
+        }
+        saveState();
+        closeModal('taskModal');
+        render();
+      });
+
+      document.getElementById('roleForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = document.getElementById('roleId').value;
+        const payload = {
+          emoji: (document.getElementById('roleEmoji').value.trim() || '🤖'),
+          name: document.getElementById('roleName').value.trim(),
+          job: document.getElementById('roleJob').value.trim(),
+          antiJob: document.getElementById('roleAntiJob').value.trim(),
+          prompt: document.getElementById('rolePrompt').value.trim()
+        };
+        if (!payload.name) return;
+        if (id) {
+          const idx = state.roles.findIndex(r => r.id === id);
+          if (idx !== -1) state.roles[idx] = Object.assign({ id }, payload);
+          showToast('已更新角色卡');
+        } else {
+          state.roles.push(Object.assign({ id: 'role-' + Date.now() }, payload));
+          showToast('已新增角色卡');
+        }
+        saveState();
+        closeModal('roleModal');
+        render();
+      });
+
+      document.getElementById('btnSettings').addEventListener('click', () => {
+        document.getElementById('labelTopicA').value = state.topics.topicA.label;
+        document.getElementById('descTopicA').value = state.topics.topicA.desc;
+        document.getElementById('labelTopicB').value = state.topics.topicB.label;
+        document.getElementById('descTopicB').value = state.topics.topicB.desc;
+        openModal('settingsModal');
+      });
+
+      document.getElementById('settingsForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const aL = document.getElementById('labelTopicA').value.trim();
+        const bL = document.getElementById('labelTopicB').value.trim();
+        if (!aL || !bL) return;
+        state.topics.topicA = {
+          label: aL.slice(0, 16),
+          desc: document.getElementById('descTopicA').value.trim().slice(0, 80)
+        };
+        state.topics.topicB = {
+          label: bL.slice(0, 16),
+          desc: document.getElementById('descTopicB').value.trim().slice(0, 80)
+        };
+        saveState();
+        closeModal('settingsModal');
+        render();
+        showToast('已更新分頁名稱（僅存本機）');
+      });
+
+      ['closeTaskModal', 'cancelTaskBtn'].forEach(id => document.getElementById(id).addEventListener('click', () => closeModal('taskModal')));
+      ['closeRoleModal', 'cancelRoleBtn'].forEach(id => document.getElementById(id).addEventListener('click', () => closeModal('roleModal')));
+      ['closeSettingsModal', 'cancelSettingsBtn'].forEach(id => document.getElementById(id).addEventListener('click', () => closeModal('settingsModal')));
+      ['closeConfirmModal', 'confirmNoBtn'].forEach(id => document.getElementById(id).addEventListener('click', () => { pendingDelete = null; closeModal('confirmModal'); }));
+      document.getElementById('confirmYesBtn').addEventListener('click', () => {
+        const fn = pendingDelete;
+        pendingDelete = null;
+        closeModal('confirmModal');
+        if (fn) fn();
+      });
+
+      document.getElementById('btnBackup').addEventListener('click', () => {
+        document.getElementById('exportPass').value = '';
+        document.getElementById('exportPassConfirm').value = '';
+        document.getElementById('importPass').value = '';
+        openModal('backupModal');
+      });
+      document.getElementById('closeBackupModal').addEventListener('click', () => closeModal('backupModal'));
+      document.getElementById('btnGuide').addEventListener('click', () => openModal('guideModal'));
+      document.getElementById('closeGuideModal').addEventListener('click', () => closeModal('guideModal'));
+      document.getElementById('okGuideBtn').addEventListener('click', () => closeModal('guideModal'));
+
+      document.querySelectorAll('.modal-backdrop').forEach(bd => {
+        bd.addEventListener('click', (e) => { if (e.target === bd) bd.classList.remove('open'); });
+      });
+
+      // Encrypted Export
+      document.getElementById('btnExportEncrypted').addEventListener('click', async () => {
+        const p1 = document.getElementById('exportPass').value;
+        const p2 = document.getElementById('exportPassConfirm').value;
+        if (p1.length < 6) {
+          showToast('請輸入至少 6 碼的加密密碼');
+          return;
+        }
+        if (p1 !== p2) {
+          showToast('兩次輸入的密碼不一致');
+          return;
+        }
+        try {
+          const env = await encryptState(state, p1);
+          const blob = new Blob([JSON.stringify(env, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          const d = new Date().toISOString().slice(0, 10);
+          a.href = url;
+          a.download = 'bulletin_backup_encrypted_' + d + '.json';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          document.getElementById('exportPass').value = '';
+          document.getElementById('exportPassConfirm').value = '';
+          showToast('已產生 AES-256 加密備份檔');
+        } catch (err) {
+          showToast('目前瀏覽器不支援 Web Crypto 加密（請使用 HTTPS）');
+        }
+      });
+
+      // Encrypted Import
+      const fileInput = document.getElementById('importFileInput');
+      document.getElementById('btnImportTrigger').addEventListener('click', () => {
+        const pass = document.getElementById('importPass').value;
+        if (!pass) {
+          showToast('請先輸入還原解密密碼');
+          return;
+        }
+        fileInput.click();
+      });
+
+      fileInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        e.target.value = '';
+        if (!file) return;
+        if (file.size > MAX_IMPORT_BYTES) {
+          showToast('檔案超過 5MB，已拒絕匯入');
+          return;
+        }
+        const pass = document.getElementById('importPass').value;
+        const reader = new FileReader();
+        reader.onload = async () => {
+          try {
+            const envelope = JSON.parse(String(reader.result || ''));
+            const decrypted = await decryptState(envelope, pass);
+            const validated = validateData(decrypted);
+            if (!validated) {
+              showToast('解密後的資料格式不正確');
+              return;
+            }
+            state = validated;
+            saveState();
+            document.getElementById('importPass').value = '';
+            closeModal('backupModal');
+            render();
+            showToast('解密並還原成功');
+          } catch (err) {
+            showToast('密碼錯誤或檔案非有效的加密備份');
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById('btnClearAll').addEventListener('click', () => {
+        closeModal('backupModal');
+        askDelete('確定要清空本機所有任務與自訂分頁名稱嗎？建議先完成加密備份。', () => {
+          state = deepClone(DEFAULT_DATA);
+          saveState();
+          render();
+          showToast('已清空並恢復空白模板');
+        });
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>
